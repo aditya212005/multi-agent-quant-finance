@@ -1,0 +1,36 @@
+flowchart TB
+    subgraph RUNTIME["QuantAgent runtime"]
+      WEB["Web"]
+      API["API"]
+      WORKER["Agent worker"]
+      SB["Sandbox"]
+      K8S["Kubernetes workloads / nodes"]
+    end
+    WEB --> SDK["OpenTelemetry SDK + structured logs"]
+    API --> SDK
+    WORKER --> SDK
+    SB --> SDK
+    K8S --> KSM["kube-state-metrics / cAdvisor"]
+    SDK --> COLLECTOR["OTel Collector — redact / sample"]
+    COLLECTOR --> PROM["Prometheus"]
+    KSM --> PROM
+    COLLECTOR --> TRACES["Trace store — Tempo / X-Ray"]
+    COLLECTOR --> LOGS["Log store — Loki / CloudWatch"]
+    PROM --> GRAF["Grafana dashboards"]
+    PROM --> ALERT["Alertmanager"]
+    ALERT --> MON["Monitoring Analysis Agent"]
+    MON --> INVEST["Incident Investigation Agent"]
+    INVEST --> RCA["Root Cause Analysis Agent"]
+    RCA --> REC["Remediation Recommendation Agent"]
+    REC --> HUMAN["Human approval"]
+    HUMAN -->|"Approved allow-listed action"| EXEC["Deterministic executor — narrow RBAC"]
+    HUMAN -->|"Rejected / expired"| AUDIT["Incident audit record"]
+    EXEC --> K8S
+    EXEC --> VERIFY["Recovery Verification Agent"]
+    VERIFY --> PROM
+    VERIFY -->|"Healthy"| REPORT["Incident report + audit"]
+    VERIFY -->|"Not healthy"| OP["Escalate to operator"]
+    OP --> REPORT
+    TRACES --> INVEST
+    LOGS --> INVEST
+    PROM --> INVEST

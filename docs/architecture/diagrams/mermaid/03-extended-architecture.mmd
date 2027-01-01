@@ -1,0 +1,26 @@
+flowchart TD
+    START["Query + dataset"] --> INGEST["Ingestion + schema checks"]
+    INGEST --> VALID{"Validation gate"}
+    VALID -->|"Fail / ambiguity"| HUMAN["Human review"]
+    VALID -->|"Pass"| ROUTER["Supervisor / route selection"]
+    ROUTER -->|"Simple"| DIRECT["Typed quant function"]
+    ROUTER -->|"Moderate"| BASE["Base ReAct Agent + tools"]
+    ROUTER -->|"Complex"| INSIGHTS["Paper Insights agents"]
+    INSIGHTS --> BASE
+    ROUTER -->|"Specialist extension, later"| SPECIAL["Risk / optimisation / backtest"]
+    BASE --> REFLECT["Reflection Agent"]
+    REFLECT -->|"Bounded revise"| BASE
+    REFLECT -->|"Accept candidate"| VERIFY["Independent mathematical verifier"]
+    DIRECT --> VERIFY
+    SPECIAL --> VERIFY
+    VERIFY --> DECISION{"Verification verdict"}
+    DECISION -->|"Pass"| VERIFIED["VERIFIED"]
+    DECISION -->|"Mismatch"| RETRY["One bounded retry"] --> BASE
+    DECISION -->|"Cannot verify"| UNVERIFIED["UNVERIFIED"]
+    DECISION -->|"Blocking ambiguity"| HUMAN
+    HUMAN -->|"Clarify / approve"| ROUTER
+    HUMAN -->|"Reject / expire"| REFUSED["REFUSED"]
+    VERIFIED --> EVIDENCE["Evidence bundle + audit record"]
+    UNVERIFIED --> EVIDENCE
+    REFUSED --> EVIDENCE
+    EVIDENCE --> ANSWER["Answer to researcher"]

@@ -1,0 +1,45 @@
+flowchart TB
+    DEV["Developer / GitHub"] --> CI["GitHub Actions CI/CD"]
+    CI --> ECR["Amazon ECR image registry"]
+    ECR --> EKS
+    subgraph AWS["AWS VPC — multiple subnets / AZs"]
+      ALB["Application Load Balancer — HTTPS"]
+      subgraph EKS["Amazon EKS"]
+        subgraph APP["Namespace: qa-app"]
+          WEB["Web Deployment"]
+          API["API Deployment"]
+          WORKER["Agent Worker Deployment"]
+        end
+        subgraph SB["Namespace: qa-sandbox — default deny"]
+          SANDBOX["Sandbox runner — restricted runtime"]
+        end
+        subgraph OBS["Namespace: qa-obs"]
+          OTEL["OpenTelemetry Collector"]
+          PROM["Prometheus"]
+          GRAF["Grafana"]
+        end
+      end
+      RDS[("RDS PostgreSQL")]
+      S3[("S3 object storage")]
+      SQS["SQS + dead-letter queue"]
+      SECRETS["Secrets Manager + KMS"]
+      CW["CloudWatch"]
+    end
+    ALB --> WEB
+    ALB --> API
+    API --> WORKER
+    API --> RDS
+    API --> S3
+    WORKER --> RDS
+    WORKER --> S3
+    WORKER --> SQS
+    SQS --> WORKER
+    WORKER --> SANDBOX
+    SECRETS --> APP
+    APP --> OTEL
+    SB --> OTEL
+    OTEL --> PROM --> GRAF
+    EKS -. "platform logs / metrics" .-> CW
+    DNS["Route 53 — optional"] --> ALB
+    CERT["ACM TLS certificate"] -.-> ALB
+    LLM["External LLM API"] <--> WORKER

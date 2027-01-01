@@ -1,0 +1,46 @@
+flowchart TB
+    USER["Researcher / Analyst"] --> WEB["Next.js + TypeScript<br/>Analyst Workspace"]
+    WEB -->|"HTTPS / REST / SSE"| API["FastAPI<br/>Application API"]
+    API --> AUTH["OIDC / RBAC"]
+    API --> DB[("PostgreSQL + JSONB + pgvector")]
+    API --> QUEUE["Job Queue<br/>Postgres locally / SQS on AWS"]
+    API --> OBJ[("Object Storage<br/>Local adapter / Amazon S3")]
+    QUEUE --> WORKER["LangGraph Agent Worker"]
+    subgraph AGENTS["AGENTIC INTELLIGENCE — PAPER REPRODUCTION FIRST"]
+      SUM["Data Summarizer"]
+      QREF["Query Refiner"]
+      QGEN["Question Generator"]
+      FIN["Finance Expert"]
+      BASE["Base Agent — ReAct"]
+      REF["Reflection Agent"]
+      HUMAN["Ask Human / Review Controller"]
+    end
+    WORKER --> SUM --> QREF
+    WORKER --> QGEN --> FIN
+    QREF --> BASE
+    FIN --> BASE
+    BASE --> TOOLS["Python / Quant Tools"]
+    TOOLS --> REF --> BASE
+    BASE --> HUMAN
+    subgraph COMPUTE["COMPUTATION AND STORAGE"]
+      QUANT["Quantitative Python Functions"]
+      SANDBOX["Restricted Python Sandbox"]
+      DUCK["DuckDB — in-process analytics"]
+      S3[("S3 — datasets and artifacts")]
+      PG[("PostgreSQL — state and records")]
+      MLFLOW["MLflow — experiments"]
+      DVC["DVC — dataset versioning"]
+    end
+    TOOLS --> QUANT
+    TOOLS -. "exploratory only" .-> SANDBOX
+    QUANT --> DUCK
+    QUANT --> PG
+    QUANT --> S3
+    WORKER --> MLFLOW
+    DVC --> S3
+    BASE --> LLM["External LLM Provider"]
+    HUMAN --> RESULT["Answer + evidence + status"]
+    RESULT --> API --> WEB
+    WORKER --> OTEL["OpenTelemetry"]
+    API --> OTEL
+    SANDBOX --> OTEL

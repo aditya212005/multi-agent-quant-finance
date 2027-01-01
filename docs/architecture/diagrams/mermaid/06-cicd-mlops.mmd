@@ -1,0 +1,30 @@
+flowchart TD
+    PUSH["Git push / pull request"] --> CI["GitHub Actions"]
+    CI --> LINT["Lint + type checks"]
+    CI --> TEST["Unit + golden + property tests"]
+    CI --> SEC["Secret / dependency / IaC scans"]
+    CI --> EVAL["Agent evaluation smoke test"]
+    LINT --> GATE{"All checks pass?"}
+    TEST --> GATE
+    SEC --> GATE
+    EVAL --> GATE
+    GATE -->|"No"| FIX["Fix and push"] --> PUSH
+    GATE -->|"Yes"| BUILD["Build container images"]
+    BUILD --> SCAN["Image scan + SBOM"]
+    SCAN --> OIDC["OIDC short-lived AWS role"]
+    OIDC --> ECR["Push image to ECR by digest"]
+    ECR --> STAGE["Deploy staging with Helm"]
+    STAGE --> SMOKE["Integration + security smoke tests"]
+    SMOKE --> APPROVE{"Manual approval"}
+    APPROVE -->|"Approved"| DEMO["Promote same image digest to demo"]
+    APPROVE -->|"Hold"| HOLD["Hold release"]
+    DEMO --> HEALTH["Health checks + release record"]
+    subgraph RESEARCH["MLOps / research reproducibility"]
+      DATA[("Dataset version")]
+      DVC["DVC"]
+      RUN["Benchmark runner"]
+      MLFLOW["MLflow"]
+      REPORT["Metrics + artifacts + run IDs"]
+      DATA --> DVC --> RUN --> MLFLOW --> REPORT
+    end
+    REPORT -. "release evidence" .-> HEALTH

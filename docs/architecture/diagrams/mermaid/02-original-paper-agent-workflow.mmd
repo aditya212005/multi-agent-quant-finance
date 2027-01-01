@@ -1,0 +1,17 @@
+flowchart TD
+    USER["User query + financial dataset"] --> SUM["Data Summarizer"]
+    USER --> QGEN["Question Generator"]
+    SUM --> QREF["Query Refiner"]
+    QGEN --> FIN["Finance Expert"]
+    QREF --> CONTEXT["Consolidated query + data context"]
+    FIN --> CONTEXT
+    CONTEXT --> BASE["Base Agent — ReAct"]
+    BASE --> PY["Python Execution Tool"]
+    PY --> OBS["Observation / output / error"]
+    OBS --> BASE
+    BASE --> LOG["Full execution log"]
+    LOG --> REF["Reflection Agent"]
+    REF -->|"Critique / suggestions"| BASE
+    BASE --> ASK["Ask Human tool"]
+    ASK -->|"Clarification"| BASE
+    BASE --> FINAL["Final analytical answer"]

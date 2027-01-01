@@ -1,0 +1,21 @@
+flowchart TD
+    UPLOAD["CSV / Excel / Parquet upload"] --> HASH["SHA-256 + dataset version"]
+    HASH --> RAW[("Immutable raw object")]
+    RAW --> PARSE["Parse + type inference"]
+    PARSE --> CHECK["Deterministic validation rules"]
+    CHECK -->|"Fail"| QUAR["Quarantine + reasons"]
+    CHECK -->|"Pass"| CURATED[("Curated versioned Parquet")]
+    CHECK --> PROFILE[("Postgres profile + lineage")]
+    CURATED --> DUCK["DuckDB analytical queries"]
+    DUCK --> DF["Validated DataFrames"]
+    DF --> QUANT["Quant engine — pure Python"]
+    QUANT --> METRICS["Returns · volatility · Sharpe · drawdown<br/>VaR · ES · correlation · regression"]
+    METRICS --> RESULT["Typed result + units + assumptions<br/>function version + input hash"]
+    RESULT --> VERIFY["Independent verification"]
+    VERIFY -->|"Pass"| VERIFIED["Verified output"]
+    VERIFY -->|"Mismatch / unavailable"| UNVERIFIED["Unverified / escalation"]
+    VERIFIED --> ART[("S3 charts / tables / reports")]
+    UNVERIFIED --> ART
+    RESULT --> AUDIT[("Postgres results / tool calls / audit")]
+    ART --> UI["Web UI"]
+    AUDIT --> UI
